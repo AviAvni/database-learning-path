@@ -794,7 +794,7 @@ about 127,000× a 150 GB/s bus — it is a hoisted loop, not a discovery.
   optimizer), §9 (results — with its read-only caveat). Skim §5, §6.
 - Daniel Abadi, Samuel Madden, Miguel Ferreira. *Integrating Compression and Execution in
   Column-Oriented Database Systems*. SIGMOD 2006.
-  <https://www.cs.umd.edu/~abadi/papers/abadi-sigmod06.pdf>
+  <https://www.cs.umd.edu/~abadi/papers/abadisigmod06.pdf>
   Read §4 (the six schemes), §5 (the compressed block API), §6.1–6.5 (the experiments),
   §7 + Figure 10 (the decision tree).
 - Daniel Abadi, Daniel Myers, David DeWitt, Samuel Madden. *Materialization Strategies in a

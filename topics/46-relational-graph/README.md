@@ -319,4 +319,5 @@ representation of intermediates.
       `(a)-[:R*1..k]->(b)` as a closure that can be intersected with other edges
       at `b` (Pang et al.'s TI-with-KC), under explicit set or bag semantics,
       and measure lane 3's pairs-vs-walks gap through Cypher.
-- [ ] For patterns whose intermediate vertices are unnamed, decide `count(*)` bag vs set semantics explicitly, and test the decision against the C engine's two answers in notes.md.
+- [ ] For patterns whose intermediate vertices are unnamed, decide `count(*)` bag vs set semantics explicitly, and test the decision against the C engine's two answers in notes.md. Upstream tracks
+      the anonymous case as a bug, [FalkorDB #2470](https://github.com/FalkorDB/FalkorDB/issues/2470), with a fix proposed in [#2500](https://github.com/FalkorDB/FalkorDB/pull/2500); both were open on 2026-12-22.

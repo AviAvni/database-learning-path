@@ -143,7 +143,9 @@ def main() -> int:
                     drifted.append(f"{d} (HEAD {head[:9]} is {how} pin {sha})")
         else:
             rev = bump_rev.get(d, "HEAD") if bump else "HEAD"
-            sha = git(repo, "rev-parse", "--short", f"{rev}^{{commit}}")
+            # At least 9 characters: GitHub answers 404 for a 7-character SHA in a
+            # repo as large as materialize, and pinned-source.py fetches by this value.
+            sha = git(repo, "rev-parse", "--short=9", f"{rev}^{{commit}}")
             date = git(repo, "log", "-1", "--format=%cs", rev)
             url = re.sub(r"\.git$", "", git(repo, "remote", "get-url", "origin"))
             if not (sha and date and url):

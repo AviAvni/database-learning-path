@@ -658,7 +658,7 @@ Answer each before unfolding it.
   and the Limitations; §6.2 for CloudKit's 0.5M disk years and the
   Zookeeper replacement; §1 for the `f+1` replication choice
 - FoundationDB — "Simulation and Testing" + "Testimony" docs
-  ([apple.github.io/foundationdb](https://apple.github.io/foundationdb/testimony.html))
+  ([apple.github.io/foundationdb](https://apple.github.io/foundationdb/testing.html))
   — intuition, not figures
 - Antithesis blog ([antithesis.com/blog](https://antithesis.com/blog))
   — by the FDB founders; the deterministic-hypervisor generalization

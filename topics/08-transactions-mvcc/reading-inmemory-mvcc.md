@@ -16,7 +16,7 @@ numbers so you can check every claim:
   SIGMOD 2013. Cited as "Hekaton §N".
 - **Wu/Pavlo** — Wu, Arulraj, Lin, Xian, Pavlo, *An Empirical Evaluation
   of In-Memory Multi-Version Concurrency Control*, VLDB 2017
-  ([PDF](https://db.cs.cmu.edu/papers/2017/p781-wu.pdf)). Cited as
+  ([PDF](https://www.vldb.org/pvldb/vol10/p781-Wu.pdf)). Cited as
   "Wu §N", with figure and table numbers.
 
 Every number below carries the section, table or figure it came from. If a
@@ -853,7 +853,7 @@ running Peloton.
   it.
 - Wu, Arulraj, Lin, Xian, Pavlo — *An Empirical Evaluation of In-Memory
   Multi-Version Concurrency Control* (VLDB 2017) —
-  [PDF](https://db.cs.cmu.edu/papers/2017/p781-wu.pdf) — ~1 h; Table 1 and
+  [PDF](https://www.vldb.org/pvldb/vol10/p781-Wu.pdf) — ~1 h; Table 1 and
   the §7 graphs carry the message.
 
 **Anchors used in this guide**

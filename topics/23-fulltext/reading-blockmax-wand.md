@@ -272,7 +272,7 @@ Answer each before unfolding it.
   decode.
 
   </details>
-- [ ] You can say why block-max helps most on common terms, and check it against this topic's measured oracle: 10.378 ms and 272,310 postings for `t0∧t1∧t5` against 0.009 ms and 159 postings for two rare terms.
+- [ ] You can say why block-max helps most on common terms, and check it against this topic's measured oracle (the 2026-07-28 run in FINDINGS row 23): 10.378 ms and 272,310 postings for `t0∧t1∧t5` against 0.009 ms and 159 postings for two rare terms.
   <details><summary>variance of block maxima</summary>
 
   Common terms have huge, mostly-hopeless posting lists whose

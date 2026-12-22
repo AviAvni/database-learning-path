@@ -96,6 +96,7 @@ legitimate shape for a topic; inventing a number to fill the slot is not.
   tools/pinned-source.py show lmdb mdb.c -r 1350:1365     # with real line numbers
   tools/pinned-source.py grep lmdb 'mdb_env_pick_meta' --path mdb.c
   tools/pinned-source.py check lmdb mdb.c:1356 --contains 'meta page'
+  tools/check-snippets.py topics/06-buffer-pool            # every quoted line, compared
   ```
 
   It reads your clone when you have one and otherwise fetches the same commit into

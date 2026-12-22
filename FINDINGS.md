@@ -7,7 +7,7 @@ collection cannot be wrong in a way you can detect, and every row below can.
 Every figure here comes from a benchmark in this repo, measured on an **Apple M3
 Pro (5P + 6E, 36 GB)** on 2026-07-28, except rows 17, 18, 22 and 25
 (2026-07-10, the runs those topics' notes and guides compute against), row 44
-(2026-08-26), and the figures of rows 3, 6, 8, 11, 13, 14, 16, 20, 21, 23, 26,
+(2026-08-26), and the figures of rows 3, 6, 8, 11, 13, 14, 16, 20, 21, 26,
 27, 29–32, 42 and 45–57, measured 2026-10-26/27 (rows 29 and 50 are seeded
 models whose figures do not depend on the machine). Generators are seeded, so counts,
 ratios and distributions reproduce exactly; timings will differ on your
@@ -160,7 +160,7 @@ in each of them under a different name:
 1. **The fsync wall.** Topic 5 measures 337 durable commits/s. Topic 15's
    per-entry follower fsync lands at 341 entries/s. Topic 28 finds the same
    physics at 14 ms per S3 GET. One constant, three architectures built to dodge it.
-2. **Skew.** Topic 13's 101× supernode gap, topic 24's 15.6 M-vs-5428 triangle
+2. **Skew.** Topic 13's ~98× supernode gap, topic 24's 15.6 M-vs-5428 triangle
    counts, topic 36's hot shard at 3.8× ideal, topic 20's load-balancing menu.
    Uniform data is the exception in every one of them.
 3. **The measurement itself lying.** Topic 0 states the failure modes, topic 12
