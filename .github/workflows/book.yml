@@ -40,7 +40,10 @@ jobs:
         run: python3 tools/check-reading-depth.py --check --all
 
   build:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: on the 26.04 image (Chrome 159) every PDF attempt fails
+    # with "Page is already being printed". mdbook's print.html calls
+    # window.print() on load, and mdbook-pdf 0.1.13 prints the same page.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
