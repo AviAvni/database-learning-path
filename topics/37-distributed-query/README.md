@@ -125,6 +125,19 @@ processors connect via **routers** (`PASS_THROUGH`, `MIRROR`,
 protobuf enum) and **outbox/inbox** pairs that are exchange's two
 halves stretched over gRPC.
 
+**A third shape: shared memory over the network.** *Hermes at Scale: Powering
+Distributed Queries with a Unified Memory Fabric* (Gubner et al., PVLDB
+19(12), [PDF](https://www.vldb.org/pvldb/vol19/p3969-gubner.pdf)) runs
+distributed plans over one shared-memory abstraction, with exchanges
+("portals") that materialize their data. Two tables are worth reading for what
+limits scale-out. Going to 4 nodes at SF1000, co-partitioned joins speed up
+3.3–3.4× while queries without partitioning get 1.1–1.8× (§7, Table 4). And at
+SF100 from 1 to 4 nodes, the TCP configuration gets *slower*, 10.8 to 20.2 s,
+while the fast interconnect goes from 14.1 to 7.8 s (Table 5). The two
+configurations also use different CPUs, so the network is not isolated, but
+the direction is the lesson: past one node, the interconnect decides whether
+more nodes help at all.
+
 ## Code reading (cloned under ~/repos)
 
 | repo | anchor | what to see |

@@ -263,6 +263,18 @@ Anchors are `postgres/postgres` at `701f021` (master, 2026-07-10 — after the
 
 Guide: [reading-postgres-aio.md](reading-postgres-aio.md).
 
+**Newer work: doubling overshoots.** The last row above is the target of
+*Tuning the Lookahead Distance for PostgreSQL Asynchronous IO* (Wu, Hu, Manoj
+Syamala, Andres Freund and Narasayya, PVLDB 19(12),
+[PDF](https://www.vldb.org/pvldb/vol19/p3982-wu.pdf)). In the authors'
+configuration PostgreSQL 18 reaches a distance of 1,024 after ten waits, where
+about 64, 32 and 56 were enough for TPC-H Q1, Q2 and Q3 (§1.2; SF10, Azure
+premium SSD, direct I/O). They search instead for the smallest distance that
+still gives full throughput. What this buys is pinned buffers, not speed:
+PostgreSQL's latency was already "similar to that with the optimal distance"
+(§6.2.1, Fig. 13). It is Little's law from lane 1 again: past the depth that
+fills the device, extra requests only wait.
+
 ## Reading guides
 
 1. [reading-iouring-vldb26.md](reading-iouring-vldb26.md) — Jasny, El-Hindi, Ziegler, Leis & Binnig (VLDB'26): when io_uring helps, the cost models, the four guidelines, and the PostgreSQL case study's 11–15%.

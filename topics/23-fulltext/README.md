@@ -115,6 +115,19 @@ with SIMD at fixed widths; that is where the speed comes from, and this lane
 does not measure it. What the lane does establish is the size side of the
 trade and that its speed side is not free.
 
+**Newer work: learned sparse vectors change the lists.** A **learned sparse**
+model gives each document weights over vocabulary terms, so it uses an
+inverted index but not BM25's distribution. *Compact and Efficient Indexes for
+Learned Sparse Retrieval* (Nardini et al., ICDE 2027,
+[arXiv:2610.12300](https://arxiv.org/abs/2610.12300)) packs the per-document
+vectors with SIMD-friendly blocks: 3.03 to 2.13 GiB on SPLADE, while query
+time falls from 179 to 145 µs at 90% accuracy (§IV-A, Table III). Block size
+matters for the same reason as above, since these lists are short: 128-integer
+blocks cost 12.25 bits per integer against 8.24 for blocks of 8 (Table I). The
+abstract's "up to 5.3× faster" is against another system; against the authors'
+own earlier index the same row is about 1.8×. Pruning is heuristic, so unlike
+block-max WAND it can miss a result.
+
 ## Reading guides
 
 - [reading-zobel-moffat.md](reading-zobel-moffat.md) — Inverted indexes: the whole design space in one survey

@@ -106,6 +106,19 @@ exponential search from the predicted slot). The honest question our bench
 asks: does PGM's 151→~100 ns win survive keys that aren't uniform, and
 does ALEX survive adversarial inserts? (Predict in notes.md first.)
 
+**Newer work: the model as a hint, not the index.** *Replace or Augment:
+Rethinking the Role of Learned Indexes in Relational Databases* (Chen et al.,
+PVLDB 20(1), [PDF](https://www.vldb.org/pvldb/vol20/p1-chen.pdf)) keeps
+InnoDB's B-tree and adds a small in-memory model that maps a key straight to a
+leaf; if the model is stale, the search walks right from there. The model is
+at best 0.51% of the size of the 20.44 GB tree (§5.3.4), and throughput is up
+to 7.45× the plain B-tree and 5.60× InnoDB's adaptive hash index (§5.3.1, Fig.
+9; MySQL 8.0.41). Look at where that comes from: skipping the descent cuts
+single-threaded traversal latency by 34.8% and 64-threaded latency by 90.1%
+(§5.6.1, Fig. 16), so most of the gain is *latches not taken*, and the paper
+has no B-tree with optimistic latches to compare against ([topic
+9](../09-concurrency/README.md)).
+
 ## Geo indexes: 2D keys through 1D indexes
 
 Same theme as learned indexes — encode structure into the key. Redis/

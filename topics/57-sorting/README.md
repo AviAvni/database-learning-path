@@ -224,6 +224,26 @@ collation is a scalar function that returns the ICU sort key as a BLOB,
 evaluated once per row before the sort
 (`extension/icu/icu_extension.cpp:132-158,210-213`).
 
+### When the data does not fit: external sort
+
+Everything above assumes RAM. An **external merge sort** writes sorted
+**runs** (chunks that fit in memory) to disk, then merges them. *CrocSort:
+Resource-Efficient, Skew-Resilient Parallel External Merge Sort* (Otaki et
+al., PVLDB 19(11), [PDF](https://www.vldb.org/pvldb/vol19/p2978-otaki.pdf))
+starts from a constraint that is easy to miss: under a fixed memory budget,
+threads and memory trade off, because "single-step feasibility depends on the
+product of the phase parallelisms" (§4, Eq. 5). Too many run-generation
+threads make small runs, and then one merge pass is no longer enough. On a 2
+GiB budget its GenSort throughput peaks at about 16 threads and then falls
+(§6.1).
+
+Skew is the second trap. Splitting the merge by key alone sends a key that
+holds 50% of the rows to one thread, which then does about 5× the load (§6.4;
+8 merge threads); CrocSort splits by bytes instead. PostgreSQL finishes at
+every budget tested but about 2× slower, while DuckDB and ClickHouse run out
+of memory at some of them (§6.7). CrocSort is a standalone, unstable sort, not
+an operator inside an engine.
+
 ## Production shape
 
 | piece | where | what to notice |
@@ -240,6 +260,19 @@ evaluated once per row before the sort
 Anchors: DuckDB at v2.0.0 (`d54cbbe3df`) and FalkorDB at `ccb449a9a` as in the pin
 table of `resources/codebases.md`; `rust-src` of rustc 1.99.0; `ips4o` at
 `08a5b92`. Guides: the five `reading-*.md` below.
+
+**The cheapest sort skips rows.** A `rank() <= k` filter above a window
+function usually runs after the whole input has been sorted. *Window Function
+Optimization: Co-Evaluation and Other Techniques* (Lindner, Naumann and
+Lerner, PVLDB 19(11),
+[PDF](https://www.vldb.org/pvldb/vol19/p3525-lindner.pdf)) pushes that filter
+into partitioning and reaches a maximum 9× speedup in DuckDB at 100 million
+rows and 10 partitions (§8.2, Fig. 4). Its negative results are as useful:
+stopping early during evaluation "does not show significant improvements over
+the baseline", because the sort has already been paid for, and pruning without
+adapting to the data hit the timeout at 3× the baseline's runtime (§8.2). The
+abstract's 40.7× is for a rewrite of a query that, in §1's words, "a human
+would not write".
 
 ## Reading guides
 

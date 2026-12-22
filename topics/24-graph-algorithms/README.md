@@ -66,6 +66,18 @@ uniform data measures a different algorithm.
   sampling skip the giant component's edges entirely (test demands
   <50% of m inspected).
 
+**Newer work: connectivity under deletions.** Union-find only ever merges, so
+one deleted edge can force a recompute. *Hybrid Sketching Methods for Dynamic
+Connectivity on Sparse Graphs* (De Man et al., SIGMOD 2027,
+[arXiv:2605.15173](https://arxiv.org/abs/2605.15173)) keeps the sparse part of
+a graph exactly and compresses only its dense core into **linear sketches**,
+small summaries from which a replacement edge can be recovered after a
+deletion with high probability. Space improves 1.27× on Google+ and 1.11× on
+Twitter over the lossless Cluster Forest baseline (§6.1, Fig. 3), at the price
+of slower updates on Twitter (Fig. 4: 2.3 to 1.0 × 100k/s). It does not always
+help: Friendster and Orkut get larger. And the saving is on the connectivity
+structure alone; a graph database still stores every edge.
+
 ## Reading guides
 
 - [reading-gap.md](reading-gap.md) — The GAP benchmark suite: five graphs so the wrong winner can't win

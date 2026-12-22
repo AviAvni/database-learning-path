@@ -151,6 +151,19 @@ Clock-sweep and the earlier priority-queue predictive policy at a 12 GiB cache
 chosen by forecast instead of by recency, and the random sample plays the role
 random cooling plays in LeanStore — it replaces global bookkeeping.
 
+**Newer work: compress instead of evicting.** All three policies above end in
+one of two outcomes, keep the page or drop it. *Dual-Density: Trading Cycles
+for Memory in the Buffer Pool* (Laspias, Pavlo and Patel, PVLDB 20(3),
+[PDF](https://www.vldb.org/pvldb/vol20/p748-laspias.pdf)) adds a third to
+LeanStore: an eviction candidate is compressed from 8 KiB into a 4 KiB frame
+and stays in memory, with an adaptive boundary between the two tiers. When the
+data slightly exceeds the pool (26 GiB in 20 GiB) it is about 3× faster than
+LeanStore with 8 KiB pages (§5.3.1, Fig. 7a). With four times the tuples that
+falls to about 1.3×, and TPC-C gains about 15% (§5.4). So the technique pays
+at the edge of memory. It also has a kernel cost to manage: one `madvise()`
+takes about 1 µs (§4.1.1), so unmapping is lazy and batched. YCSB's random
+payload does not compress; the authors substituted real data.
+
 ## 3. Pointer swizzling (LeanStore) in one diagram
 
 ```

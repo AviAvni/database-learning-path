@@ -174,6 +174,18 @@ confirmed and 11 fixed (Abstract, Table 2). FalkorDB was not among the
 systems tested; the transformation is a direct test for the capstone's
 variable-length traversal.
 
+**A fourth oracle: order instead of equality.** NoREC and TLP compare results
+that must be *equal*. *ValScope: Value-Semantics-Aware Metamorphic Testing for
+Detecting Logical Bugs in DBMSs* (Li, Chen and Wu, OSDI 2026,
+[PDF](https://www.usenix.org/system/files/osdi26-lin-li.pdf)) mutates a query
+so that its values or rows must move in a known *direction*, pushes that
+direction up the syntax tree, and checks it. It reported 67 unique logical
+bugs across six DBMSs, 57 of them confirmed (§6.2, Table 4). Of 61 bugs found
+in 24 hours, TLP could detect 4 and NoREC 2 (§6.3). All six systems are
+MySQL-family. Take care when implementing the rules: as we read Table 1, `expr
+* k` with a positive `expr` grows only for k > 1, so state each rule's side
+condition yourself.
+
 ## 3. Fuzzing
 
 Coverage-guided byte mutation (libFuzzer/AFL via cargo-fuzz) for

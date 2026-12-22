@@ -57,6 +57,18 @@ disk probe is a bloom filter earning its bits. ("Table" is the `lsm-tree`
 crate's word for what RocksDB calls an SST and what a lot of writing calls a
 segment; this topic follows the crate, because the crate is what you will read.)
 
+**Newer work: the memtable is a workload choice.** Most descriptions, this one
+included, draw the memtable as a skiplist. *Mind the Buffer: Dissecting the
+LSM-Buffer Design Space* (Chen, Kaushik and Sarkar, PVLDB 20(3),
+[PDF](https://www.vldb.org/pvldb/vol20/p784-chen.pdf)) compares 11 structures
+inside RocksDB. An unsorted vector that is sorted at flush inserts 47% faster
+than a skiplist (§5.1, Fig. 5A; WAL off) and is six orders of magnitude slower
+than the hash hybrids on in-memory point queries (§5.1, Fig. 7). Concurrency
+decides too: RocksDB's concurrent-insert skiplist gains 6.74× from 1 to 16
+threads (§5.3, Fig. 18A). The authors switch structure at flush time as the
+workload changes, and call this free of overhead, but their Fig. 21B shows a
+worse maximum p99 than the concurrent skiplist in four phases.
+
 ## 2. Inside an SST
 
 ```
