@@ -143,7 +143,7 @@ pointer hops. `neighbors_ref_t` is the view that does it:
   2404      class neighbors_ref_t {
   2405          byte_t* tape_;
 // ... 2406: the misaligned-load helper ...
-  2407          static constexpr std::size_t shift(std::size_t i = 0) {
+  2407          static constexpr std::size_t shift(std::size_t i = 0) noexcept {
   2408              return sizeof(neighbors_count_t) + sizeof(compressed_slot_t) * i;
   2409          }
 // ... 2410-2415: iterator typedefs ...

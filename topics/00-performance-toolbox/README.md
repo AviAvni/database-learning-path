@@ -179,6 +179,19 @@ flowchart LR
     style H fill:#bf4b8a,color:#fff
 ```
 
+**When the sampling profiler is wrong.** A sampler has to interrupt the
+program inside a function to see it, so a **flat** profile (time spread over
+many short functions) is its worst case. *When Sampling Lies: Trustworthy
+Performance Profiling for Flat Workloads with Blink* (Devsot et al., OSDI
+2026, [PDF](https://www.usenix.org/system/files/osdi26-devsot.pdf)) reports
+`perf` showing a 6% *increase* in instructions for a change where `perf stat`
+counted a decrease (§2.2, Fig. 1), and at 30 kHz it still covered only 62% of
+functions (§2.3, Fig. 2). Blink patches entry and exit probes into the binary
+instead, at about 141 instructions a probe (§4.2). The study is on ARM64
+phones without precise sampling, and the authors say Intel's PEBS and AMD's
+IBS would fix one of their cases. The habit to keep: confirm a flat profile
+with counters before believing a small difference.
+
 ## 5. Code reading (2–4 h)
 
 - **criterion**: read `analysis/mod.rs` + how it uses warmup and outlier classification.

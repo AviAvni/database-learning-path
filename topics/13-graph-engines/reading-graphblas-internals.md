@@ -365,12 +365,12 @@ macros sit above it, at `:17-22`):
 ```c
 // src/graph/delta_matrix/delta_matrix.h
    108  struct _Delta_Matrix {
-   109      bool dirty;                    // Indicates if matrix requires sync
-   110      GrB_Matrix matrix;             // Underlying GrB_Matrix
-   111      GrB_Matrix delta_plus;         // Pending additions
-   112      GrB_Matrix delta_minus;        // Pending deletions
-   113      struct _Delta_Matrix *transposed;
-   114      pthread_mutex_t mutex;         // Lock
+   109      bool locked;
+   110      GrB_Matrix matrix;        // Underlying GrB_Matrix
+   111      GrB_Matrix delta_plus;    // Pending additions
+   112      GrB_Matrix delta_minus;   // Pending deletions
+   113      Delta_Matrix transposed;  // Transposed matrix
+   114      pthread_mutex_t mutex;    // Lock
    115  };
 ```
 
@@ -386,14 +386,15 @@ write-friendly bitmap/hypersparse world. They are not allowed to be
 bitmap. `delta_get_set.c:44-53` fixes their format:
 
 ```c
-// src/graph/delta_matrix/delta_get_set.c, inside Delta_Matrix_setElement
-    44  // Force delta matrices to be hypersparse
-  //  ... 45: elided ...
-    46      info = GxB_set(A->delta_plus, GxB_SPARSITY_CONTROL, GxB_HYPERSPARSE);
-    47      info = GxB_set(A->delta_plus, GxB_HYPER_SWITCH, GxB_ALWAYS_HYPER);
+// src/graph/delta_matrix/delta_get_set.c, inside Delta_Matrix_setMatrices
+    43      // Set correct sparcity controls
+    44      GrB_OK (GrB_set(*M, GxB_SPARSE | GxB_HYPERSPARSE, GxB_SPARSITY_CONTROL));
+  //  ... 45: blank ...
+    46      GrB_OK (GrB_set(*DP, GxB_HYPERSPARSE, GxB_SPARSITY_CONTROL));
+    47      GrB_OK (GrB_set(*DM, GxB_HYPERSPARSE, GxB_SPARSITY_CONTROL));
   //  ... 48-51: elided — the hyper-hash is disabled on both deltas ...
-    52      info = GxB_set(A->delta_minus, GxB_SPARSITY_CONTROL, GxB_HYPERSPARSE);
-    53      info = GxB_set(A->delta_minus, GxB_HYPER_SWITCH, GxB_ALWAYS_HYPER);
+    52      GrB_OK (GxB_set (*DP, GxB_HYPER_SWITCH, GxB_ALWAYS_HYPER));
+    53      GrB_OK (GxB_set (*DM, GxB_HYPER_SWITCH, GxB_ALWAYS_HYPER));
 ```
 
 M is left free to be `GxB_SPARSE | GxB_HYPERSPARSE`; DP and DM are
@@ -409,12 +410,15 @@ entry is in DM, clear it"). The code branches on **M**:
 ```c
 // src/graph/delta_matrix/delta_set_element_bool.c
   //  ... 1-30: elided — argument checks and matrix extraction ...
-    31      bool in_m;
-    32      info = GxB_Matrix_isStoredElement(m, i, j);
-  //  ... 33-35: elided ...
-    36          info = GrB_Matrix_removeElement(dm, i, j);   // re-add: drop the tombstone
-  //  ... 37-38: elided ...
-    39          info = GrB_Matrix_setElement_BOOL(dp, true, i, j);   // never touch M
+    31      GrB_OK (info = GxB_Matrix_isStoredElement (m, i, j)) ;
+    32      already_allocated = (info == GrB_SUCCESS);
+  //  ... 33: blank ...
+    34      if (already_allocated) {
+    35          // unset delta-minus
+    36          GrB_OK (GrB_Matrix_removeElement (dm, i, j)) ;
+    37      } else {
+    38          // update entry to dp[i, j]
+    39          GrB_OK (GrB_Matrix_setElement_BOOL (dp, true, i, j)) ;
 ```
 
 The distinction matters: re-adding an entry that M already holds is a
@@ -433,26 +437,26 @@ not three.
 
 ```c
 // src/graph/delta_matrix/delta_wait.c
-    13  static void Delta_Matrix_sync_deletions(Delta_Matrix C) {
-  //  ... 14-28: elided ...
-    29      info = GrB_transpose(m, dm, NULL, m, GrB_DESC_RSCT0);  // M = M .* !DM
+    13  static GrB_Info Delta_Matrix_sync_deletions
+  //  ... 14-28: elided — line 25 skips the transpose when DM is empty ...
+    29          GrB_RETURN_IF_FAIL (GrB_transpose (m, dm, NULL, m, GrB_DESC_RSCT0)) ;
   //  ... 30-32: elided ...
-    33      info = GrB_Matrix_clear(dm);
+    33      return GrB_Matrix_clear (dm) ;
   //  ... 34-35: elided ...
-    36  static void Delta_Matrix_sync_additions(Delta_Matrix C) {
-  //  ... 37-50: elided ...
-    51      info = GrB_Matrix_assign(m, dp, NULL, dp, GrB_ALL, nrows,
-    52                               GrB_ALL, ncols, GrB_DESC_S);  // M |= DP
+    36  static GrB_Info Delta_Matrix_sync_additions
+  //  ... 37-50: elided — line 48 skips the assign when DP is empty ...
+    51          GrB_RETURN_IF_FAIL (GrB_Matrix_assign (m, dp, NULL, dp, GrB_ALL, 0,
+    52                      GrB_ALL, 0, GrB_DESC_S)) ;
   //  ... 53-55: elided ...
-    56      info = GrB_Matrix_clear(dp);
+    56      return GrB_Matrix_clear (dp) ;
   //  ... 57-88: elided — Delta_Matrix_sync begins at :59 ...
-    89          if(delta_minus_nvals >= delta_max_pending_changes) {
+    89          if (dm_nvals >= delta_max_pending_changes) {
   //  ... 90-96: elided ...
-    97          if(delta_plus_nvals >= delta_max_pending_changes) {
+    97          if (dp_nvals >= delta_max_pending_changes) {
   //  ... 98-102: elided ...
-   103      info = GrB_wait(m,  GrB_MATERIALIZE);
-   104      info = GrB_wait(dm, GrB_MATERIALIZE);
-   105      info = GrB_wait(dp, GrB_MATERIALIZE);
+   103      GrB_RETURN_IF_FAIL (GrB_wait (M,  GrB_MATERIALIZE)) ;
+   104      GrB_RETURN_IF_FAIL (GrB_wait (DM, GrB_MATERIALIZE)) ;
+   105      GrB_RETURN_IF_FAIL (GrB_wait (DP, GrB_MATERIALIZE)) ;
 ```
 
 Deletions flush via a masked transpose, additions via an assign, and
@@ -481,18 +485,31 @@ before believing that the deltas are free on both sides:
 
 ```c
 // src/graph/delta_matrix/delta_mxm.c
-    44  // C = A * (M + 'delta-plus') <!'delta-minus'>
+    44      // (A * (M + 'delta-plus'))<!'delta-minus'>
   //  ... 45-46: elided ...
-    47      ASSERT(Delta_Matrix_Synced(A));      // A must already be flushed
-  //  ... 48-73: elided ...
-    74      info = GrB_mxm(mask,  NULL, NULL, semiring, a, dm, NULL);   // mask  = A·DM
-  //  ... 75-85: elided ...
-    86      info = GrB_mxm(accum, NULL, NULL, semiring, a, dp, NULL);   // accum = A·DP
-  //  ... 87-103: elided ...
-   104      info = GrB_mxm(_C, mask, NULL, semiring, a, m, GrB_DESC_RSC);
-  //  ... 105-106: elided ...
-   107      info = GrB_eWiseAdd(_C, NULL, NULL, plus, _C, accum, NULL);
+    47      ASSERT(Delta_Matrix_Synced(A));
+  //  ... 48-70: elided ...
+    71      if (dm_nvals > 0) {
+  //  ... 72-73: elided ...
+    74          GrB_OK (GrB_mxm (mask, NULL, NULL, GxB_ANY_PAIR_BOOL, _A, dm, NULL)) ;
+  //  ... 75-79: elided ...
+    80      if (dp_nvals > 0) {
+  //  ... 81-85: elided ...
+    86          GrB_OK (GrB_mxm (accum, NULL, NULL, semiring, _A, dp, NULL)) ;
+  //  ... 87-95: elided ...
+    96      if (deletions) {
+    97          desc = GrB_DESC_RSC ;
+  //  ... 98-103: elided — with no deletions the mask is freed and stays NULL ...
+   104      GrB_OK (GrB_mxm (_C, mask, NULL, semiring, _A, _B, desc)) ;
+  //  ... 105: blank ...
+   106      if (additions) {
+   107          GrB_OK (GrB_eWiseAdd (_C, NULL, NULL, semiring, _C, accum, NULL)) ;
 ```
+
+The two extra products are conditional, so a B with no pending changes
+costs one `GrB_mxm`. The deletion product at `:74` runs under
+`GxB_ANY_PAIR_BOOL` rather than the caller's semiring: it is only used as
+a structural mask, so its values do not matter.
 
 Only **B**'s deltas are handled without flushing; A is asserted
 synced. An entry may be in M, in DP, or in M+DM (deleted but not yet
@@ -539,7 +556,7 @@ at `7701390417`, v10.5.2):
 | 7 | `.../delta_set_element_bool.c:31-39` | write path, branching on M |
 | 7 | `.../delta_remove_element.c:36-43` | delete path, the mirror image |
 | 7 | `.../delta_isStored.c:26,32,39` | short-circuiting DP → DM → M read |
-| 7 | `.../delta_extract.c:25,31,38` | the same order, for range extraction |
+| 7 | `.../delta_extract.c:25,31,38` | the same order, returning the entry's value |
 | 7 | `.../delta_wait.c:13-34`, `:36-57`, `:89`, `:97`, `:103-105` | the two flushes and their thresholds |
 | 7 | `src/configuration/config.h:19` | `DELTA_MAX_PENDING_CHANGES_DEFAULT 10000` |
 | 7 | `.../delta_get_set.c:44-53` | DP/DM forced hypersparse |

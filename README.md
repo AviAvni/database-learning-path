@@ -27,7 +27,7 @@ Six examples, each the opening measurement of its topic:
 | A closed-loop benchmark reported **p99 = 1.0 µs** where an open-loop one reported **90 ms** on identical work — coordinated omission, a 90,000× lie | [34 — Debugging & Production Diagnosis](topics/34-debugging/README.md) |
 | Growing a hash-sharded cluster from 16 to 17 nodes moves **94.1% of all keys**, and gets *worse* the larger you are | [36 — Sharding & Rebalancing](topics/36-sharding/README.md) |
 | A directory whose console reports **8 privileged accounts, forever** has **1969 of 2000 users** holding a path to Domain Admin | [40 — Security & Attack Graphs](topics/40-security-attack-graphs/README.md) |
-| The industry-default Bitcoin taint rule marks **93% of all addresses** as tainted from one theft; an 1816 English court case brings it to **1.35%** | [41 — On-Chain & Crypto Analytics](topics/41-onchain-analytics/README.md) |
+| The industry-default Bitcoin taint rule marks **98% of addresses** as tainted from one theft on a seeded chain (the Bitcoin Redux paper measures 93% on the real one); an 1816 English court case brings it to under 1% | [41 — On-Chain & Crypto Analytics](topics/41-onchain-analytics/README.md) |
 | A global mutex gets **2.9× slower** going from 1 thread to 16 — not "stops scaling", actually negative | [9 — Concurrency](topics/09-concurrency/README.md) |
 | Identical zero-work requests run at **44k/s pipelined 1-deep and 12.3M/s at 256** — a 279× swing that is pure syscalls | [7 — Networking & Protocols](topics/07-networking-protocols/README.md) |
 
@@ -70,7 +70,7 @@ baselines measured against the production C implementation.
 ## How this was built, and how to check it
 
 Written with heavy AI assistance (Claude Code), quickly — which is worth saying
-plainly, because 60,000 lines of prose in a few weeks is not a human writing pace and
+plainly, because about 200,000 lines of Markdown in under six months is not a human writing pace and
 you should know what you are reading.
 
 What that assistance was *not* allowed to do is assert numbers. Every paper cited was
@@ -102,11 +102,11 @@ that is the most useful contribution possible here.
 
 ```
 FINDINGS.md        every measured result, one row per topic + the command
-PLAN.md            the full 44-topic curriculum — the source of truth
+PLAN.md            the full 58-topic curriculum — the source of truth
 PROGRESS.md        status: which packages exist vs which I have studied
 SESSION-LOG.md     detailed build log, one entry per topic
 verify.sh          re-run every measured benchmark (--list, --summary)
-tools/             pin-table.py — regenerates the read-against commit table
+tools/             check-*.py/js — the content checks; pin-table.py — the read-against commits
 topics/NN-name/
   README.md        study guide: opens with the problem, measured
   reading-*.md     one guide per paper or codebase, concept-first

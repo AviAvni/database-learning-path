@@ -96,9 +96,9 @@ are worth fetching first.
 
 | clone | read at | dated | mentions | origin |
 |---|---|---|---|---|
-| `delta` | `a7d0822` | 2026-10-25 | 1014 | [https://github.com/delta-io/delta](https://github.com/delta-io/delta) |
+| `delta` | `a7d0822` | 2026-10-25 | 1013 | [https://github.com/delta-io/delta](https://github.com/delta-io/delta) |
 | `duckdb` | `d54cbbe3df` | 2026-10-20 | 634 | [https://github.com/duckdb/duckdb](https://github.com/duckdb/duckdb) |
-| `FalkorDB` | `ccb449a9a` | 2026-07-15 | 624 | [https://github.com/FalkorDB/FalkorDB](https://github.com/FalkorDB/FalkorDB) |
+| `FalkorDB` | `ccb449a9a` | 2026-07-15 | 623 | [https://github.com/FalkorDB/FalkorDB](https://github.com/FalkorDB/FalkorDB) |
 | `redis` | `e87dda2a4` | 2026-10-26 | 604 | [https://github.com/redis/redis](https://github.com/redis/redis) |
 | `postgres` | `701f021` | 2026-07-10 | 541 | [https://github.com/postgres/postgres](https://github.com/postgres/postgres) |
 | `rocksdb` | `ea3136053` | 2026-10-23 | 331 | [https://github.com/facebook/rocksdb](https://github.com/facebook/rocksdb) |
@@ -131,7 +131,7 @@ are worth fetching first.
 | `lmdb` | `704dc70` | 2026-06-24 | 75 | [https://github.com/LMDB/lmdb](https://github.com/LMDB/lmdb) |
 | `mimalloc` | `8b08dbb` | 2026-10-23 | 69 | [https://github.com/microsoft/mimalloc](https://github.com/microsoft/mimalloc) |
 | `raft-rs` | `ad13f3d` | 2026-05-13 | 69 | [https://github.com/tikv/raft-rs](https://github.com/tikv/raft-rs) |
-| `materialize` | `b06b3d6` | 2026-07-10 | 66 | [https://github.com/MaterializeInc/materialize](https://github.com/MaterializeInc/materialize) |
+| `materialize` | `b06b3d6ba` | 2026-07-10 | 66 | [https://github.com/MaterializeInc/materialize](https://github.com/MaterializeInc/materialize) |
 | `sortledton` | `6eb638f` | 2021-11-17 | 65 | [https://gitlab.db.in.tum.de/per.fuchs/sortledton](https://gitlab.db.in.tum.de/per.fuchs/sortledton) |
 | `bbtree` | `f0a5d36` | 2026-10-25 | 63 | [https://github.com/XiangpengHao/bbtree](https://github.com/XiangpengHao/bbtree) |
 | `prometheus` | `f282b5c` | 2026-07-10 | 62 | [https://github.com/prometheus/prometheus](https://github.com/prometheus/prometheus) |

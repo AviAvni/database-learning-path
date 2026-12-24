@@ -200,6 +200,17 @@ is 6 while the bound stays 10. The catalog sees it because it stores the
 [reading-glogue-gopt.md](reading-glogue-gopt.md),
 [reading-color.md](reading-color.md).)
 
+**Newer work: counting cycles with matrices.** The path statistics above say
+nothing about patterns that close. *Algebraic Subgraph Counting* (Guo et al.,
+SIGMOD 2027, [arXiv:2606.29128](https://arxiv.org/abs/2606.29128)) estimates
+subgraph counts by dynamic programming over a spanning tree of the pattern,
+with matrix products for the edges the tree leaves out. It is not a planner
+estimator: queries take seconds and up. Table 2 shows the trade on Eu2005, a
+q-error of 6.48 in 3.92 s against 1.14 in 16.69 s for the Fastest sampler. The
+authors also state that counts from the constrained sequence are "not exact"
+(§4.2). Its isomorphism maps vertices one to one, whereas Cypher forbids only
+a repeated relationship, so its counts are not `MATCH` counts.
+
 ## Production shape — four engines, four answers
 
 | piece | where | what to notice |

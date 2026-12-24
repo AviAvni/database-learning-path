@@ -199,6 +199,18 @@ a 270,000-tuple closure).
 | join order | user's, plus the profile-guided join optimizer (LOPSTR'22, not read) | user's; first two clauses swapped at run time by `len_estimate`: `ascent_codegen.rs:878-900` | user's | re-planned every round (OOF, §5.1) |
 | goal direction | — | — | magic-set rewrite: `magic.rs:55-65` | — |
 
+**What a round costs in a warehouse.** *Virtualizing Recursion: Just-In-Time
+Graph Analytics in a Hyperscale Relational Warehouse* (Arnold and Stolze,
+PVLDB 19(12), [PDF](https://www.vldb.org/pvldb/vol19/p4103-arnold.pdf)) turns
+`WITH RECURSIVE` into a loop of ordinary statements in Ocient, replans each
+round, and keeps a frontier of up to 65,536 rows in memory instead of creating
+a table for it (§4.2). At 600 iterations that loop is 3.2× faster than
+unrolled SQL (§9.3, Fig. 5). The cost being removed is fixed per round, so it
+helps many small rounds most. The paper is also candid about scale-out: on a
+100M-edge connected-components run, single-node DuckDB and Umbra beat 11-node
+Ocient by 25× and 38× (§9.6.2), with those single-node times scaled by 5× from
+runs on smaller machines rather than measured.
+
 ## Experiments
 
 `experiments/` — crate `datalog-experiments`, committed `Cargo.lock`, seeded

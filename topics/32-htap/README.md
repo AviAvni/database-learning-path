@@ -67,6 +67,18 @@ topic 27's thesis, now load-bearing. And the replica's storage is delta+main:
 TiFlash's DeltaTree ≈ HANA's delta merge ≈ topic 4's LSM ≈ FalkorDB's
 delta matrices. Writes land append-friendly, reads merge, compaction folds.
 
+**Newer work: one copy, versions only on demand.** *Helios: A Fast, Fresh, and
+Fault-Tolerant MySQL-Compatible HTAP System* (Fukuyama et al.,
+[arXiv:2612.25710](https://arxiv.org/abs/2612.25710), a six-page demo paper)
+keeps a single PAX copy (columns grouped inside each page) on shared storage
+and saves old versions only while an analytical query is open. Freshness is
+paid as a wait at the start of that query. TPC-C goodput grows from 27,137 to
+158,317 txn/s from 1 to 8 nodes, and the 22 TPC-H queries at SF10 sum to 2.18
+s, 2.9× faster than TiDB (§3). But those are two separate experiments: the
+TPC-H run has no OLTP load beside it, and §3 reports no interference number.
+That is exactly what lane 1 above measures, so read the paper as a design, not
+as evidence that the fight is over.
+
 ## Code reading (all cloned under ~/repos)
 
 | repo | anchor | what to see |

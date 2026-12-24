@@ -73,6 +73,19 @@ Three sub-problems, deliberately separable:
   the voters' logs contain it and voters only elect up-to-date
   candidates. Quorum intersection does all the work.
 
+**Newer work: only two quorums must intersect.** Raft uses a majority for both
+election and replication, but safety needs only that every election quorum
+meets every replication quorum. *Orca: Flexible Quorums Meet Dynamic Quorums*
+(Dharmawan, Annigeri and Amiri, PVLDB 19(11),
+[PDF](https://www.vldb.org/pvldb/vol19/p3565-dharmawan.pdf)) keeps the
+replication quorum small and fixed, and logs each failure so that the voter
+set shrinks: with 7 nodes and a replication quorum of 3, the election quorum
+goes from 5 to 3 (§4.4). Under successive leader failures FlexiRaft stops
+after 3, Raft at 4 and Orca at 5 (§5.3, Fig. 7). Without failures the
+throughput gain over Raft is only 6.7% (§5.3; replicas across Europe). It
+assumes at most k failures inside one detection window, and the injected
+failures were seconds apart.
+
 ## 3. The write path, three ways
 
 ```
@@ -92,6 +105,19 @@ linearizable writes; linearizable READS need care (leader leases or
 ReadIndex — a heartbeat round to prove leadership before serving).
 Async replicas serve stale reads by design; "read your writes"
 requires session stickiness or tracking offsets (DDIA ch. 5).
+
+**Newer work: local reads away from the leader.** *The End of Consensus
+Research?* (Burgelin et al.,
+[arXiv:2610.30114](https://arxiv.org/abs/2610.30114)) had an AI agent design
+two geo-replication protocols that serve reads from leases at any replica, and
+checked their specifications in Lean. At 50% writes they cut mean latency by
+14.7–18.9% and 12.8–25.4% against SwiftPaxos (§5.2; 7 replicas, emulated
+delays, no failures), though SwiftPaxos keeps the lowest p99 in most of the
+cases. The part to remember is §7.1: every counterexample found in earlier
+drafts "required precisely timed leadership changes, which neither the
+benchmark nor the crash tests produced". That is the argument for [topic
+21](../21-formal/README.md) in one line. Lean covers the specifications, not
+the Go implementation.
 
 ## 5. Sharding
 

@@ -391,9 +391,10 @@ helper, and it is where the third round lives:
    109      // https://github.com/lighttransport/embree-aarch64/blob/3f75f8cb4e553d13dced941b5fefd4c826835a6b/common/math/math.h#L137-L145
    110      float64x2_t rsqrts_f64x2 = vrsqrteq_f64(squares_f64x2);
    111      // Perform three rounds of Newton-Raphson refinement for f64 precision (~48 bits):
-   112      rsqrts_f64x2 = vmulq_f64(rsqrts_f64x2, vrsqrtsq_f64(vmulq_f64(squares_f64x2, rsqrts_f64x2), rsqrts_f64x2));
+   112      // https://en.wikipedia.org/wiki/Newton%27s_method
    113      rsqrts_f64x2 = vmulq_f64(rsqrts_f64x2, vrsqrtsq_f64(vmulq_f64(squares_f64x2, rsqrts_f64x2), rsqrts_f64x2));
    114      rsqrts_f64x2 = vmulq_f64(rsqrts_f64x2, vrsqrtsq_f64(vmulq_f64(squares_f64x2, rsqrts_f64x2), rsqrts_f64x2));
+   115      rsqrts_f64x2 = vmulq_f64(rsqrts_f64x2, vrsqrtsq_f64(vmulq_f64(squares_f64x2, rsqrts_f64x2), rsqrts_f64x2));
 ```
 
 Line 106 is a second, better-sourced estimate of FRSQRTE's starting

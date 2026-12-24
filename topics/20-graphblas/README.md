@@ -37,6 +37,20 @@ to FalkorDB: node IDs are a namespace, most rows of a relation
 matrix are empty — CSR's rowptr alone for 10M nodes = 80 MB *per
 relation type* without it.
 
+**Newer work: choose the format per block, not per matrix.** SuiteSparse picks
+one format for a whole matrix. *AdaBool: Sparse Boolean Matrix Processing with
+Adaptive Data Representation* (Yang et al., SIGMOD 2027,
+[arXiv:2610.21264](https://arxiv.org/abs/2610.21264)) splits each row into
+256-column blocks and stores a block as byte offsets, or as a bitmap once it
+holds more than 33 entries. On its production workload the average latency is
+0.158 ms, 7.4× faster than cuSPARSE (§6.3, Table 1; RTX 4090 D); memory is
+0.51× cuBool's on the same dataset (§6.5, Table 5). The abstract's "over an
+order of magnitude" comes from microbenchmarks, not from that workload. It
+matters here because a relationship matrix is Boolean, but the limits are
+strict: GPU only, and the left operand is static and pre-encoded, so nothing
+in the paper says how such blocks would take single-edge writes the way a
+delta matrix does.
+
 ## 2. One mxm, four engines (Source/mxm/)
 
 ```mermaid
@@ -191,6 +205,20 @@ No native-Rust GraphBLAS exists: `rustgraphblas` and
 with rayon and must answer saxpy3's questions itself: when is one
 thread right, and who owns the workspace?
 → guide: [`reading-openmp-vs-rayon.md`](reading-openmp-vs-rayon.md)
+
+**Newer work: equal flops can still run slower with more threads.** *Taming
+Multi-Dimensional Skew in Sparse Matrix Multiplication with Contention-Aware
+Scheduling* (Huang et al., PVLDB 20(3),
+[arXiv:2610.36822](https://arxiv.org/abs/2610.36822)) shows a partition with a
+high compression factor (flops per output nonzero) taking 2.76 s on one thread
+and 8.93 s under default multithreaded partitioning (§2.2, Fig. 5; G500 scale
+19), because threads doing the same kind of work fight over the shared cache.
+Its scheduler mixes high- and low-compression morsels and picks hash or sort
+for each. The honest gain is a geometric mean of **1.16×** over the hash
+baseline on 20 SuiteSparse matrices (§4.2; 32 cores); the headline 81.01% is a
+maximum. So balancing flops, by saxpy3's pre-pass or by stealing, handles load
+skew and says nothing about contention. The paper measures neither
+SuiteSparse:GraphBLAS nor rayon.
 
 ## 7. Where the other topics plug in
 

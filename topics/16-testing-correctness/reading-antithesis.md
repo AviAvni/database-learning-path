@@ -250,7 +250,7 @@ coverage report is a report about the code that ran.
 
 Beside the assertion catalog there is a guidance catalog
 (`mod.rs:26-30`), and beside the boolean assertions there is a family of
-comparison macros (`macros.rs:414-580`):
+comparison macros (`macros.rs:414-576`):
 
 ```
    assert_always_greater_than!            assert_sometimes_greater_than!
@@ -508,7 +508,7 @@ Answer each before unfolding it.
   <details><summary>Answer</summary>
 
   Guidance is a scalar fitness signal from inside the system under test:
-  the comparison macros (`macros.rs:414-580`) emit a guidance record —
+  the comparison macros (`macros.rs:414-576`) emit a guidance record —
   `Numeric`, `Boolean` or `Json` — with a `maximize` flag
   (`guidance.rs:197-209`), so the search learns that a run reaching 998
   is more interesting than one reaching 12. It is Hypothesis's `target`

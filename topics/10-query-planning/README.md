@@ -87,6 +87,20 @@ n tables → Catalan-many trees × orderings: 20-way join ≈ 10¹⁸ plans.
   smaller space); modern engines (DuckDB) search bushy — graph pattern
   queries especially want bushy plans.
 
+**Newer work: planning itself can stall.** This topic opens by saying an
+optimizer's failure mode is not slowness. *EXPLAIN Yourself! Finding Query
+Planner Stalls Across DBMSes* (Yu, Marcus and Kraska, CIDR 2027,
+[arXiv:2608.23402](https://arxiv.org/abs/2608.23402)) is the counterexample.
+An LLM agent searched for queries that are slow merely to *plan*, and on seven
+of eight systems found one taking more than three minutes (§1; TPC-H SF100,
+default settings). Two causes are taught here as improvements: inlining CTEs
+that each refer to the previous one twice grows the plan exponentially (§3.2),
+and "indiscriminately folding every constant expression can also stall the
+planner" (§3.5), which qualifies §2. In MySQL the default search depth of 62
+is effectively exhaustive (§3.1). These are adversarial queries, not typical
+ones; the fix is a budget on every planning phase, like the `geqo_threshold`
+above.
+
 ## 4. Cardinality estimation — where it all goes wrong
 
 Cost models rank plans by estimated CARDINALITIES. The estimates rest on
@@ -138,6 +152,17 @@ Graph angle: a 3-hop Cypher pattern is a 3-way self-join on the edge
 relation — cardinality = sparse matrix-product size estimation. Same
 problem, different clothes (M10/M20 will meet it as nnz estimation).
 
+**Newer work: is the estimate even possible?** Q-error says how far off an
+estimate was, once the answer is known. *How Out-of-Bounds Are Your
+Cardinality Estimates?* (Stoian et al., PVLDB 19(12),
+[PDF](https://www.vldb.org/pvldb/vol19/p4510-stoian.pdf), a four-page demo)
+checks it beforehand against a lower and an upper bound on the join size. An
+estimate outside the bounds is wrong whatever the data says, and clipping it
+to them reduces Fabric DW's Q-error from 16.8× to 8.8× on StackOverflow-CEB
+(§3.2, Fig. 3b). The default lower bound uses sketches, so it is itself
+approximate. [Topic 53](../53-graph-cardinality/README.md) measures the
+upper-bound half of this idea on graph patterns.
+
 ## 5. Two optimizer architectures
 
 - **Selinger / bottom-up**: rewrite first, then DP join search with one
@@ -169,6 +194,17 @@ also the cheapest by estimate. On TPC-H SF100 with SQL Server 2025, bitmaps
 versus no bitmaps gave over 2× speedups on 7 of the 22 queries, and 12 acyclic
 queries ran with instance-optimal plans (§5, Table 1). Read it with
 [reading-selinger-cascades.md](reading-selinger-cascades.md).
+
+**Newer work: one plan does not fit every parameter.** Plan caching assumes
+that a query template has one good plan, and a skewed parameter breaks that.
+*Towards Industrial-Scale Parametric Query Optimization* (Mo et al., PVLDB
+19(12), [PDF](https://www.vldb.org/pvldb/vol19/p4303-mo.pdf)) shows why
+learned plan choice has been hard to deploy: one model shared by all templates
+sees its speedup fall from 2.34 at 33 templates to 1.18 at 3,300 (§1, Fig.
+2a), while a model per template reaches 3,432 MB (Table 2). It clusters
+templates and trains one ranker per cluster, and keeps most of its speedup as
+the parameters drift (Table 3: 1.53–1.69 against a fall from 1.78 to 1.17).
+The data is assumed stable and the drift is synthetic.
 
 ## 6. Code to read (guides in this dir)
 

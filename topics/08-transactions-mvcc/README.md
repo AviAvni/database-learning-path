@@ -106,6 +106,17 @@ then-latest stable release (11.5.2), which the developers confirmed (§7.4).
 The write-skew history in the box above is exactly what such a checker must
 find, and it is the kind of checker to aim at M8's versioned reads.
 
+VeriStrong checks a *history*. *Reasoning about Transactional Isolation Levels
+with Isolde* (Barros et al., PVLDB 19(13),
+[arXiv:2604.00159](https://arxiv.org/abs/2604.00159)) checks the
+*definitions*: given two isolation levels, a SAT solver searches for a history
+that one allows and the other forbids. With two transactions it shows that the
+checker Plume's Read Atomic is weaker than the axiomatic definition, which
+Plume's authors confirmed (§3.1.1), and it rediscovers the read-only anomaly
+under snapshot isolation (§3.2). When such a history exists it is found in
+under ten seconds at every size tried (§5.2). The search is bounded, so
+finding none is evidence, not proof.
+
 ## 2. Three schools of concurrency control
 
 | | 2PL (pessimistic) | OCC (optimistic) | MVCC |
@@ -159,6 +170,17 @@ maintained; `reading-postgres-heapam.md` Step 7 shows the line.) This is why "UP
 The debt: vacuum. Dead versions accumulate; `heap_page_prune_opt` does
 opportunistic per-page cleanup during reads; `heap_vacuum_rel` does the
 full pass. XID wraparound is the failure mode that pages DBAs at 3am.
+
+**Newer work: why a cleaner falls behind.** *Highly Scalable SQL Azure MVCC
+Version Cleaner* (Gandikota et al., PVLDB 19(12),
+[PDF](https://www.vldb.org/pvldb/vol19/p3916-gandikota.pdf)) is the vacuum
+problem at fleet scale. The typical sweep was never the issue; the tail was.
+For databases with more than 100 GB of old versions, the P99.99 sweep took
+about 6 days on one thread and about 1 day in parallel (§4.1, Fig. 5). The
+second lever is granularity: tracking what is dead per transaction, rather
+than against one global oldest snapshot, accounts for about 60% of the space
+reclaimed in sweeps of four hours or longer (§4.2, Fig. 6). These are
+production telemetry figures without a controlled baseline.
 
 ## 4. In-memory MVCC (Hekaton school)
 
@@ -247,6 +269,17 @@ For M8 the transferable idea is the version unit: a version split is a local
 rewrite of live data into a fresh block, the same move as flushing a delta
 matrix into a tile (topic 20); the transactional layer M8 needs on top is the
 part the paper leaves to future work.
+
+**Newer work: let RCU keep the versions.** *Timevault: A B+ Tree with
+RCU-based Multi-Versioning* (Pestka and Paradies,
+[arXiv:2611.41404](https://arxiv.org/abs/2611.41404)) starts from an overlap.
+A **read-copy-update** tree (writers copy a node, change the copy and swing a
+pointer) already produces old node versions and then frees them. Timevault
+links them into chains instead, which gives atomic range scans and reads of
+the past. Write-only throughput is 2.2× and 4.9× that of the HOT and Wormhole
+indexes, and on read-only point queries those two are 1.8× and 2× faster than
+it (§8.2, Fig. 8; 96 cores). Deletes never merge nodes (§7), there is one
+global timestamp counter, and no transactional workload is run.
 
 ## 5. Code to read (guides in this dir)
 

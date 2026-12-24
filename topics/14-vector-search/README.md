@@ -219,6 +219,18 @@ capstone's M14 this is the integration question in miniature: whether
 the vector index lives in the engine's own storage or beside it with a
 consistency protocol.
 
+A third answer to "inside the engine's storage or beside it": make the index
+block metadata. *Rethinking Vector Search in Databases with Local Indexes*
+(Kuffo, van Noort and Boncz, CIDR 2027,
+[arXiv:2612.21906](https://arxiv.org/abs/2612.21906)) builds one small IVF per
+DuckDB row group at ingest. Building is 11–33× faster than DuckDB's HNSW
+extension (§5.1, Table 2). Unfiltered queries pay for it, with 10–60% lower
+QPS than one global IVF at 90% recall, because every row group must be visited
+(§5.2). Filtered queries can win it back: when at most 1% of rows pass and the
+filter follows insertion order, zone maps skip nearly every group and queries
+run 5–6× faster than the global index (§5.3, Fig. 5). Without that ordering
+there is nothing to skip.
+
 ## 5. Filtered search — the actually hard part
 
 `WHERE category = X AND vec NEAR q` breaks graph indexes: filtering
@@ -322,6 +334,18 @@ above it is an ordering device, not a magnitude: it has K/s as a floor
 independent filter where the measured α is 959 (4.0×) and 41,248 against
 8,527 at 0.1% (4.8×). The paper validates it only by rank correlation,
 which this table does not test.
+
+**Newer work: observe the filter at run time.** If selectivity cannot predict
+the over-fetch, watch the search instead. *VADER: Filtered Vector Search with
+Declarative Recall* (Chatzakis et al., VLDB 2027,
+[arXiv:2609.38053](https://arxiv.org/abs/2609.38053)) measures the same effect
+as the α table: at one selectivity (0.01), changing only the correlation means
+searching up to 30× more vectors for equal recall (§1, Fig. 1). The user
+states a recall target, and a boosted-tree model stops each search when the
+target looks reached, using the selectivity seen so far. Speedups over a fixed
+`efSearch` of 1,000 average 8.8×, up to 24.8× (§4.2.1). The target is a goal,
+not a guarantee: 27% of queries still fell short of it there. It needs
+training per index, and nothing below 0.01 selectivity was tested.
 
 ## Experiments (`experiments/`)
 

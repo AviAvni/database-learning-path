@@ -109,6 +109,19 @@ metastable paper endorses the same family: CoDel's minimum-over-window
 distinguishes persistent overload from a spike that would clear on its
 own.
 
+**Newer work: one signal strands the other resources.** Queuing time works
+when there is one queue. *Svalinn: Overload Control in Large-Scale Servers
+with Multiple Resource Bottlenecks* (Pardeshi, Song and Saeed, OSDI 2026,
+[PDF](https://www.usenix.org/system/files/osdi26-pardeshi.pdf)) starts from a
+bottleneck that has none: memory bandwidth. In its synthetic example,
+memory-heavy requests saturate the bus with 24 of 45 cores busy (§2.2), so the
+CPU looks healthy. When such a burst hits Protego, an earlier controller,
+throughput of the unrelated CPU-bound requests falls 21.7% (§5, Fig. 5).
+Svalinn puts a semaphore in front of memory bandwidth to give it a queue, then
+manages each bottleneck separately. On RocksDB, CPU-bound goodput is up to
+7.62× the baselines in one setup and 2.65× in another (§5.2, Figs. 7 and 13).
+It needs annotated code and Intel's memory counters.
+
 ## DAGOR: admission as a cursor over priorities
 
 ```mermaid
@@ -159,6 +172,21 @@ must pay down (topic 4's write stalls, promoted from per-store reflex
 to node-wide policy). The slot count itself is AIAD-adjusted (additive both ways) from a
 1 ms-sampled `runnable goroutines per CPU` signal — queuing-time
 detection in scheduler clothing.
+
+**Newer work: the same idea, one layer down.** *Unfair by design: eBPF-based
+scheduling of mixed database workloads* (Bilodeau-Savaria et al., PVLDB 20(3),
+[arXiv:2605.02377](https://arxiv.org/abs/2605.02377)) moves the priority
+decision into the Linux scheduler, through `sched_ext` (a kernel interface for
+loading a scheduling policy as an eBPF program). With 8 TPC-C workers at high
+priority and 8 looping TPC-H Q17 at low priority on 8 cores, Linux's default
+scheduler lets TPC-C fall to half of its standalone throughput despite the
+weights; the paper's scheduler keeps it, with a p95 of 6.37 ms against 14.23
+(§6.1–6.2, Table 3; PostgreSQL 17). Priority creates its own failure,
+**priority inversion**: a low-priority task holds a lock that a high-priority
+one needs, and other high-priority work keeps it off the CPU. A PostgreSQL
+patched with fewer than 200 lines reports lock activity to the scheduler, which
+boosts the holder (§5.2). The authors could not provoke a sustained inversion
+with TPC-C and TPC-H, only with a purpose-built spinlock test (§6.6).
 
 ## Redis: backpressure surfaces on one thread
 

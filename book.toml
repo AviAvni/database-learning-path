@@ -15,6 +15,6 @@ command = "python3 tools/mdbook-readme-links.py"
 
 [output.html]
 git-repository-url = "https://github.com/AviAvni/database-learning-path"
-additional-js = ["mermaid.min.js", "mermaid-init.js"]
+additional-js = ["mermaid.min.js", "mermaid-init.js", "no-auto-print.js"]
 default-theme = "rust"
 preferred-dark-theme = "ayu"

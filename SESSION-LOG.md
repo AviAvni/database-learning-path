@@ -9,6 +9,56 @@ Every performance figure quoted below is reproducible with `./verify.sh` (see
 [README.md](README.md)); timings depend on hardware, everything else is seeded.
 
 <!-- newest first: date — what was done -->
+## 2026-12-22 — whole repo — review and 29 papers
+
+**No benchmark was run and no timing was re-measured.** The machine had a load
+average of about 40 on 11 cores from unrelated work, so `./verify.sh` was not
+run either; no experiment code changed.
+
+**Quoted code against the pins.** New `tools/check-snippets.py` compares each
+line of a numbered snippet with the pinned file. First pass: 7,307 quoted lines
+checked, 45 flagged; 9 of those were the first version mishandling inline
+comments, 33 were in two topic 13 guides, and 3 were single lines elsewhere. After
+the fixes: 0 differ in 7,289 lines. Not covered: 228 numbered blocks that name no
+pinned file, and the `file:line` anchors in tables and prose, which were checked
+only for the line existing, not for what it says. What was wrong:
+- `13/reading-graphblas-internals.md`: 26 lines attributed to FalkorDB at
+  `ccb449a9a` had the right line numbers and paraphrased code (`bool dirty` for
+  `bool locked`, `info = GxB_set(...)` for `GrB_OK (GrB_set (...))`). Requoted. Two
+  facts changed: the deletion product runs under `GxB_ANY_PAIR_BOOL`, not the
+  caller's semiring, and both extra products are skipped when B has no pending
+  changes. `delta_extract.c` returns one entry's value; it is not range extraction.
+- `13/reading-neo4j-record-store.md`: 7 lines (`FormatFamily` is a record, not an
+  enum; modifiers and parameter names).
+- One line each: raft-rs match-arm order, usearch `noexcept`, NumKong `neon.h`
+  (three Newton steps are lines 113–115, not 112–114), Antithesis `macros.rs`
+  range (the file ends at 576).
+
+**Pins.** `materialize` was recorded as `b06b3d6`, which GitHub answers with 404:
+too short to be unique there. `pin-table.py` now writes at least 9 characters;
+same commit, row regenerated. 125 upstream repos checked: none gone. Renamed since:
+`facebook/rocksdb` → `meta/rocksdb`, `rapidsai/{cudf,cuvs}` → `NVIDIA/*`
+(old URLs redirect).
+
+**Numbers.** FINDINGS rows 23 and 24 differ from their topics' pages because they
+are a later run (2026-07-28 against 2026-07-10); both are kept. Row 23 was listed
+among the October measurements and is not one: date corrected, and the WAND guide
+now names the run it quotes. The README's topic 41 teaser presented Bitcoin
+Redux's 93% / 1.35% as the topic's own measurement; the lane prints 98.0% (FIFO:
+32 of the same 3,627 addresses, 0.9%). "Topic 13's
+101×" → ~98× to agree with row 13. README: 44 → 58 topics, line count.
+
+**Links.** 426 external URLs: 2 dead, replaced; two papers on a host that did not
+answer now point at the VLDB and CIDR copies. 16 answered 403 to a script
+and were left alone. FalkorDB #2470 / #2500, both open, track the `count(*)`
+result topic 46 recorded.
+
+**Papers.** 29 read (appendix proofs skipped), 20 topic READMEs, list in
+`resources/papers.md`. 28 were read by agents that returned verbatim quotes; 67 of
+those quotes were matched against the PDF text, 0 missing. Abstract claims that the body does not support are said
+to be so or left out: Svalinn's 6.51×, VADER's 53% / 28%, Algebraic Subgraph
+Counting's "order of magnitude", Azure's 98.6% (its own counts give about 86%).
+
 ## 2026-10-27 — topic 11 — the Volcano baseline re-measured
 
 The provided `exec_bench` Volcano lane no longer printed the recorded 2026-07-28 baseline (129.4 / 103.3 / 74.7 M rows/s at 5 / 50 / 95%, monotone). Bench source unchanged since then except a comment (`git diff c3a8f6e HEAD`). Re-measured on an idle M3 Pro, rustc 1.99.0, three invocations via benchlock.sh, median taken:

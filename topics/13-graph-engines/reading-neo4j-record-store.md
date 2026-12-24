@@ -109,9 +109,10 @@ deprecated and is *not* the default:
 
 ```java
 // format/FormatFamily.java
-    28      STANDARD("standard", true /* isDeprecated */),
-    29      ALIGNED("aligned", false),
-    30      HIGH_LIMIT("high_limit", true /* isDeprecated */),
+    27  public record FormatFamily(String name, int rank, boolean isDeprecated) {
+    28      public static final FormatFamily STANDARD = new FormatFamily("standard", 0, true);
+    29      public static final FormatFamily ALIGNED = new FormatFamily("aligned", 1, false);
+    30      public static final FormatFamily HIGH_LIMIT = new FormatFamily("high_limit", 2, true);
 ```
 
 ```java
@@ -126,10 +127,10 @@ constructs the *same* two formats with the alignment flag set:
 ```java
 // format/aligned/PageAlignedV5_0.java
     49  /**
-  //  ... 50-57: elided — the javadoc explaining the difference from standard ...
-    58   * Pages are padded at the end instead of letting a record span 2 pages.
-    59   */
-  //  ... 60-68: elided ...
+    50   * Record format, very similar to {@link Standard}, only more machine friendly.
+  //  ... 51: blank javadoc line ...
+    52   * Pages are padded at the end instead of letting record span 2 pages.
+  //  ... 53-68: elided ...
     69          return new NodeRecordFormat(true);
   //  ... 70-78: elided ...
     79          return new RelationshipRecordFormat(true);
@@ -271,15 +272,15 @@ The bit-smuggling has a ceiling, and the ceiling is declared:
 ```java
 // format/standard/StandardFormatSettings.java
   //  ... 20-28: elided ...
-    29      public static final int NODE_MAXIMUM_ID_BITS = 35;
-    30      public static final int RELATIONSHIP_MAXIMUM_ID_BITS = 35;
-    31      public static final int PROPERTY_MAXIMUM_ID_BITS = 36;
+    29      static final int NODE_MAXIMUM_ID_BITS = 35;
+    30      static final int RELATIONSHIP_MAXIMUM_ID_BITS = 35;
+    31      static final int PROPERTY_MAXIMUM_ID_BITS = 36;
   //  ... 32-37: elided ...
     38      public static final int RELATIONSHIP_TYPE_TOKEN_MAXIMUM_ID_BITS = 16;
-    39      public static final int RELATIONSHIP_GROUP_MAXIMUM_ID_BITS = 35;
+    39      static final int RELATIONSHIP_GROUP_MAXIMUM_ID_BITS = 35;
   //  ... 40-48: elided ...
-    49      static long bitsToMaxId(int bits) {
-    50          return (1L << bits) - 1;
+    49      public static long bitsToMaxId(int idBits) {
+    50          return (1L << idBits) - 1;
     51      }
 ```
 
@@ -406,7 +407,7 @@ The threshold is a setting with a default you can read:
 ```java
 // configuration/GraphDatabaseSettings.java  (community/configuration/...)
    796      public static final Setting<Integer> dense_node_threshold = newBuilder(
-   797                      "db.relationship_grouping_threshold", INTEGER, 50)
+   797                      "db.relationship_grouping_threshold", INT, 50)
 ```
 
 Fifty. Put that against the bench graph's degree distribution

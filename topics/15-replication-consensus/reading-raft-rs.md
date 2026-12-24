@@ -110,7 +110,7 @@ role dispatch". Read the order:
   ....                 // ... 1486-1528: vote decision, log up-to-dateness, reply ...
   1529              }
   1530              _ => match self.state {
-  1531                  StateRole::Candidate | StateRole::PreCandidate => self.step_candidate(m)?,
+  1531                  StateRole::PreCandidate | StateRole::Candidate => self.step_candidate(m)?,
   1532                  StateRole::Follower => self.step_follower(m)?,
   1533                  StateRole::Leader => self.step_leader(m)?,
   1534              },

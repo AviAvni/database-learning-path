@@ -34,6 +34,19 @@ graph TD
     end
 ```
 
+**What convergence does not give you.** *Complete CALM: A Unified Criterion
+for Coordination* (Hellerstein, CIDR 2027,
+[arXiv:2602.09435](https://arxiv.org/abs/2602.09435)) separates two properties
+that are easy to merge. Replicas that converge will *eventually* agree; that
+says nothing about a read taken before they do. The paper's criterion is on
+the specification: its runs are consistent without coordination if and only if
+the spec is monotone in a lifted sense, meaning that more input never forces
+an earlier answer to be withdrawn (Theorem 2, §3.3). Hence "semilattice join
+laws are neither sufficient nor necessary for consistent observation" (§6.2).
+Its example is one of this topic's own types: reading *added minus removed*
+from a two-phase set fails the test, because a later removal takes back an
+element already reported. It is a theory paper, with no measurements.
+
 ## Two delivery models
 
 | | state-based (CvRDT) | op-based (CmRDT) |

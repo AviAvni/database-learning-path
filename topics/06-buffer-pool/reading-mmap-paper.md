@@ -578,7 +578,7 @@ Answer each before unfolding it.
 **Papers**
 - Crotty, Leis, Pavlo — *"Are You Sure You Want to Use MMAP in Your Database
   Management System?"* (CIDR 2022) —
-  [PDF](https://db.cs.cmu.edu/papers/2022/p13-crotty.pdf) — 7 pages, one
+  [PDF](https://www.cidrdb.org/cidr2022/papers/p13-crotty.pdf) — 7 pages, one
   sitting. Memorize the four problems of §3; re-read §4.
 
 | Section | What this chapter took from it |

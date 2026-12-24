@@ -4,4 +4,5 @@ target/
 /mermaid.min.js
 /mermaid-init.js
 /.cache/
+__pycache__/
 /.claude/
